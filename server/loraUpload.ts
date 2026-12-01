@@ -20,7 +20,6 @@ import { getProfile, updateLoraProfile, getUserById } from "./db";
 import { submitLoraTraining, pollLoraTraining } from "./_core/falLoraTraining";
 import { authenticateRequest } from "./_core/auth";
 import { invokeLLM } from "./_core/llm";
-import { storagePut } from "./storage";
 import { sendLoraReadyEmail, sendLoraFailedEmail, sendLoraTrainingStartedEmail } from "./_core/email";
 import { claimLoraEmailSlot } from "./db";
 import { startPolling } from "./loraPoller";
@@ -41,18 +40,16 @@ const BASE_URL =
  */
 async function extractVisualDescriptors(
   facePhotoBuffer: Buffer,
-  faceMimeType: string,
   bodyPhotoBuffer: Buffer,
-  bodyMimeType: string
 ): Promise<{ physical: string | null; body: string | null }> {
   try {
-    // Upload both photos to storage (face photo for physical, body photo for body frame)
-    const [faceUpload, bodyUpload] = await Promise.all([
-      storagePut(`lora-analysis/${Date.now()}-face.jpg`, facePhotoBuffer, faceMimeType),
-      storagePut(`lora-analysis/${Date.now()}-body.jpg`, bodyPhotoBuffer, bodyMimeType),
+    // Use in-memory image inputs so analysis never creates persisted photos or public URLs.
+    const [faceJpeg, bodyJpeg] = await Promise.all([
+      sharp(facePhotoBuffer).rotate().resize({ width: 768, height: 768, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer(),
+      sharp(bodyPhotoBuffer).rotate().resize({ width: 768, height: 768, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer(),
     ]);
-    const faceUrl = faceUpload.url.startsWith("http") ? faceUpload.url : `https://meetha.studio${faceUpload.url}`;
-    const bodyUrl = bodyUpload.url.startsWith("http") ? bodyUpload.url : `https://meetha.studio${bodyUpload.url}`;
+    const faceUrl = `data:image/jpeg;base64,${faceJpeg.toString("base64")}`;
+    const bodyUrl = `data:image/jpeg;base64,${bodyJpeg.toString("base64")}`;
 
     const result = await invokeLLM({
       messages: [
@@ -203,15 +200,15 @@ export async function handleLoraUpload(req: Request, res: Response) {
     // Single combined vision LLM call for both physical + body descriptors (halves OpenAI Vision cost)
     const faceFile = files[0];
     const bodyFile = files.length >= 3 ? files[2] : files[0];
-    extractVisualDescriptors(faceFile.buffer, faceFile.mimetype, bodyFile.buffer, bodyFile.mimetype)
+    extractVisualDescriptors(faceFile.buffer, bodyFile.buffer)
       .then(async ({ physical, body }: { physical: string | null; body: string | null }) => {
         if (physical) {
           await updateLoraProfile(userId, { loraPhysicalDescriptors: physical });
-          console.log(`[LoRA] Physical descriptors saved for user ${userId}: ${physical}`);
+          console.log("[LoRA] Physical descriptors saved");
         }
         if (body) {
           await updateLoraProfile(userId, { loraBodyDescriptor: body });
-          console.log(`[LoRA] Body descriptor saved for user ${userId}: ${body}`);
+          console.log("[LoRA] Body descriptor saved");
         }
       })
       .catch(() => { /* non-fatal */ });

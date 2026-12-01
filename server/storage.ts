@@ -32,7 +32,7 @@ export async function storagePut(
   const { error } = await getSupabase().storage.from(requireSupabaseBucket()).upload(key, data, {
     contentType,
     upsert: false,
-    cacheControl: "31536000",
+    cacheControl: "0",
   });
   if (error) {
     throw new Error(`Supabase storage upload failed: ${error.message}`);
@@ -45,9 +45,9 @@ export async function storageGet(relKey: string): Promise<{ key: string; url: st
   return { key, url: `/manus-storage/${key}` };
 }
 
-export async function storageGetSignedUrl(relKey: string): Promise<string> {
+export async function storageGetSignedUrl(relKey: string, expiresInSeconds = 3600): Promise<string> {
   const key = normalizeKey(relKey);
-  const { data, error } = await getSupabase().storage.from(requireSupabaseBucket()).createSignedUrl(key, 3600);
+  const { data, error } = await getSupabase().storage.from(requireSupabaseBucket()).createSignedUrl(key, expiresInSeconds);
   if (error || !data?.signedUrl) {
     throw new Error(`Supabase storage signed URL failed: ${error?.message ?? "empty response"}`);
   }
