@@ -847,6 +847,19 @@ Respond in this exact JSON format:
 
 // ─── App Router ───────────────────────────────────────────────────────────────
 
+async function getOwnedVideoSource(userId: number, generationId: number): Promise<string> {
+  const { data, error } = await getSupabase()
+    .from("generations").select("image_url").eq("id", generationId).eq("user_id", userId).maybeSingle();
+  const generation = data as { image_url: string | null } | null;
+  if (error || !generation?.image_url) throw new TRPCError({ code: "NOT_FOUND", message: "Generation not found." });
+  const url = generation.image_url;
+  if (url.startsWith("/manus-storage/generated/")) {
+    return storageGetSignedUrl(url.slice("/manus-storage/".length), 300);
+  }
+  if (!/^https:\/\//i.test(url)) throw new TRPCError({ code: "BAD_REQUEST", message: "Generation has no supported image." });
+  return url;
+}
+
 export const appRouter = router({
   system: systemRouter,
 
@@ -1814,23 +1827,11 @@ Respond in this exact JSON format:
           throw new Error("No credits remaining. Please upgrade to continue.");
         }
 
-        // 1. Upload audio to storage so transcribeAudio can fetch it via URL
+        // Pass audio directly to the transcription service without storing a raw recording.
         const audioBuffer = Buffer.from(input.audioBase64, "base64");
-        const ext = input.mimeType.includes("webm") ? "webm" : input.mimeType.includes("mp4") ? "m4a" : "wav";
-        const { url: audioStorageUrl } = await storagePut(
-          `voice/${ctx.user.id}-${Date.now()}.${ext}`,
-          audioBuffer,
-          input.mimeType
-        );
-
-        // Resolve the storage URL to an absolute URL for the transcription service
-        const absoluteAudioUrl = audioStorageUrl.startsWith("/")
-          ? `http://localhost:${process.env.PORT ?? 3000}${audioStorageUrl}`
-          : audioStorageUrl;
-
-        // 2. Transcribe via Whisper
         const transcriptionResult = await transcribeAudio({
-          audioUrl: absoluteAudioUrl,
+          audioBuffer,
+          mimeType: input.mimeType,
           language: "en",
           prompt: "Creator talking about their day, a feeling, or a moment they want to share on social media.",
         });
@@ -2560,12 +2561,9 @@ Respond in this exact JSON format:
         // Build a gentle motion prompt
         const motionPrompt = `Slow cinematic camera drift, gentle parallax, soft light shift, luxury lifestyle aesthetic, no people, no faces, editorial film quality, ${input.archetype.replace(/_/g, " ")} aesthetic, ${input.mood} energy${input.sceneCategory ? ", " + input.sceneCategory.replace(/_/g, " ") : ""}`;
 
-        // Resolve relative storage URL to a full public URL for Fal.ai
-        let resolvedImageUrl = input.imageUrl;
-        if (input.imageUrl.startsWith("/manus-storage/")) {
-          const key = input.imageUrl.replace("/manus-storage/", "");
-          resolvedImageUrl = await storageGetSignedUrl(key);
-        }
+        // Resolve exclusively from the authenticated owner's saved generation,
+        // never sign or forward a browser-provided object URL.
+        const resolvedImageUrl = await getOwnedVideoSource(ctx.user.id, input.generationId);
 
         const { url: videoUrl } = await generateVideoFal({
           imageUrl: resolvedImageUrl,
@@ -2603,12 +2601,9 @@ Respond in this exact JSON format:
         // Build a cinematic motion prompt from archetype + scene
         const motionPrompt = `Slow cinematic camera movement, gentle parallax, subtle zoom in, soft light shift, luxury lifestyle aesthetic, no people, no faces, editorial film quality, ${input.archetype.replace(/_/g, " ")} aesthetic, ${input.mood} energy${input.sceneCategory ? ", " + input.sceneCategory.replace(/_/g, " ") : ""}`;
 
-        // Fal.ai needs a full public URL, not a relative /manus-storage/ path
-        let resolvedImageUrl = input.imageUrl;
-        if (input.imageUrl.startsWith("/manus-storage/")) {
-          const key = input.imageUrl.replace("/manus-storage/", "");
-          resolvedImageUrl = await storageGetSignedUrl(key);
-        }
+        // Resolve exclusively from the authenticated owner's saved generation,
+        // never sign or forward a browser-provided object URL.
+        const resolvedImageUrl = await getOwnedVideoSource(ctx.user.id, input.generationId);
 
         const { url: videoUrl } = await generateVideoFal({
           imageUrl: resolvedImageUrl,

@@ -58,7 +58,7 @@ async function run() {
     await client.query(`
       DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='referrals' AND policyname='service_role_all_referrals') THEN
-          CREATE POLICY "service_role_all_referrals" ON public.referrals FOR ALL USING (true) WITH CHECK (true);
+          CREATE POLICY "service_role_all_referrals" ON public.referrals FOR ALL TO service_role USING (true) WITH CHECK (true);
         END IF;
       END $$
     `);
@@ -93,7 +93,7 @@ CREATE INDEX IF NOT EXISTS referrals_referred_email_idx ON public.referrals(refe
 ALTER TABLE public.referrals ENABLE ROW LEVEL SECURITY;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='referrals' AND policyname='service_role_all_referrals') THEN
-    CREATE POLICY "service_role_all_referrals" ON public.referrals FOR ALL USING (true) WITH CHECK (true);
+    CREATE POLICY "service_role_all_referrals" ON public.referrals FOR ALL TO service_role USING (true) WITH CHECK (true);
   END IF;
 END $$;
   `);

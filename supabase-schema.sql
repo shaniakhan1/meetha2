@@ -65,7 +65,7 @@ create table if not exists public.postability_feedback (
   created_at timestamptz not null default now()
 );
 
--- RLS: disable for server-side service role access (we use service role key server-side)
+-- Enable row-level security; no browser or anonymous role needs table access.
 alter table public.users enable row level security;
 alter table public.profiles enable row level security;
 alter table public.credits enable row level security;
@@ -73,8 +73,8 @@ alter table public.generations enable row level security;
 alter table public.postability_feedback enable row level security;
 
 -- Allow service role full access (server-side)
-create policy "service_role_all_users" on public.users for all using (true) with check (true);
-create policy "service_role_all_profiles" on public.profiles for all using (true) with check (true);
-create policy "service_role_all_credits" on public.credits for all using (true) with check (true);
-create policy "service_role_all_generations" on public.generations for all using (true) with check (true);
-create policy "service_role_all_feedback" on public.postability_feedback for all using (true) with check (true);
+create policy "service_role_all_users" on public.users for all to service_role using (true) with check (true);
+create policy "service_role_all_profiles" on public.profiles for all to service_role using (true) with check (true);
+create policy "service_role_all_credits" on public.credits for all to service_role using (true) with check (true);
+create policy "service_role_all_generations" on public.generations for all to service_role using (true) with check (true);
+create policy "service_role_all_feedback" on public.postability_feedback for all to service_role using (true) with check (true);
