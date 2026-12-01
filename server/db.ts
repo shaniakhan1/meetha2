@@ -113,7 +113,7 @@ export async function upsertUser(data: {
   name?: string | null;
   email?: string | null;
   loginMethod?: string | null;
-  role?: "user" | "admin";
+  verifiedEmailForLegacyAdoption?: boolean;
 }): Promise<{ user: DbUser | null; isNew: boolean }> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const sb = getSupabase() as any;
@@ -127,7 +127,8 @@ export async function upsertUser(data: {
     .maybeSingle();
 
   if (fetchError) {
-    console.error("[db.upsertUser] fetch error:", fetchError.message);
+    console.warn("[db.upsertUser] identity lookup failed");
+    return { user: null, isNew: false };
   }
 
   if (byOpenId) {
@@ -148,26 +149,27 @@ export async function upsertUser(data: {
     return { user: (updated as DbUser) ?? null, isNew: false };
   }
 
-  // ── Step 2: Supabase issues a new UUID on each magic-link click.
-  // If open_id lookup missed, check by email before inserting to prevent
-  // duplicate rows for the same human. If found, adopt the new open_id.
-  if (data.email) {
-    const normalizedEmail = data.email.trim().toLowerCase();
-    const { data: byEmail, error: emailFetchError } = await sb
+  // Ordinary legacy account recovery only: a single exact, verified
+  // normalized email. Elevated records must never move via this path.
+  const normalizedEmail = data.email?.trim().toLowerCase();
+  if (normalizedEmail && data.verifiedEmailForLegacyAdoption) {
+    const { data: matches, error: emailFetchError } = await sb
       .from("users")
       .select("*")
-      .ilike("email", normalizedEmail)
-      .order("id", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
+      .eq("email", normalizedEmail)
+      .limit(2);
     if (emailFetchError) {
-      console.error("[db.upsertUser] email fetch error:", emailFetchError.message);
+      console.warn("[db.upsertUser] legacy lookup failed");
+      return { user: null, isNew: false };
     }
 
-    if (byEmail) {
-      const row = byEmail as DbUser;
-      console.log(`[db.upsertUser] Adopting existing user id=${row.id} for new open_id (email match)`);
+    if (matches?.length) {
+      const [row] = matches as DbUser[];
+      const alreadyBound = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.open_id);
+      if (matches.length !== 1 || row.role !== "user" || row.email !== normalizedEmail || alreadyBound) {
+        return { user: null, isNew: false };
+      }
+
       const { data: updated, error: updateError } = await sb
         .from("users")
         .update({
@@ -177,10 +179,14 @@ export async function upsertUser(data: {
           last_signed_in: now,
           updated_at: now,
         })
+        // Refuse if entitlement or identity changed after the lookup.
         .eq("id", row.id)
+        .eq("role", "user")
+        .eq("open_id", row.open_id)
+        .eq("email", normalizedEmail)
         .select()
-        .single();
-      if (updateError) console.error("[db.upsertUser] adopt update error:", updateError.message);
+        .maybeSingle();
+      if (updateError) console.warn("[db.upsertUser] legacy adoption failed");
       return { user: (updated as DbUser) ?? null, isNew: false };
     }
   }
@@ -193,7 +199,7 @@ export async function upsertUser(data: {
       name: data.name ?? null,
       email: data.email ? data.email.trim().toLowerCase() : null,
       login_method: data.loginMethod ?? null,
-      role: data.role ?? "user",
+      role: "user",
       last_signed_in: now,
     })
     .select()
