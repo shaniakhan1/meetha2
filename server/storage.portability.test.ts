@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   upload: vi.fn(),
+  download: vi.fn(),
   createSignedUrl: vi.fn(),
 }));
 
@@ -18,17 +19,19 @@ vi.mock("./_core/supabase", () => ({
     storage: {
       from: () => ({
         upload: mocks.upload,
+        download: mocks.download,
         createSignedUrl: mocks.createSignedUrl,
       }),
     },
   }),
 }));
 
-import { storageGetSignedUrl, storagePut } from "./storage";
+import { storageGetSignedUrl, storagePut, storageReadPrivateObject } from "./storage";
 
 describe("portable storage", () => {
   beforeEach(() => {
     mocks.upload.mockReset();
+    mocks.download.mockReset();
     mocks.createSignedUrl.mockReset();
   });
 
@@ -57,5 +60,19 @@ describe("portable storage", () => {
 
     await expect(storageGetSignedUrl("generated/missing.jpg"))
       .rejects.toThrow("Supabase storage signed URL failed: not found");
+  });
+
+  it("loads authorized render bytes in-process without creating a signed reference", async () => {
+    mocks.download.mockResolvedValue({ data: new Blob(["synthetic"]), error: null });
+    expect(await storageReadPrivateObject("generated/render-fixture.png")).toEqual(Buffer.from("synthetic"));
+    expect(mocks.download).toHaveBeenCalledWith("generated/render-fixture.png");
+    expect(mocks.createSignedUrl).not.toHaveBeenCalled();
+  });
+
+  it("returns a safe unavailable result for failed or over-budget render objects", async () => {
+    mocks.download.mockRejectedValueOnce(new Error("synthetic unavailable"));
+    mocks.download.mockResolvedValueOnce({ data: new Blob(["synthetic"]), error: null });
+    expect(await storageReadPrivateObject("generated/render-fixture.png")).toBeNull();
+    expect(await storageReadPrivateObject("generated/render-fixture.png", 2)).toBeNull();
   });
 });
