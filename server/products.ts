@@ -1,3 +1,5 @@
+import { MEMBERSHIP_OFFERS } from "@shared/membership";
+
 /**
  * Meetha Stripe product and price IDs — live mode.
  * All IDs are live-mode values from the FLP Group Stripe account.
@@ -26,8 +28,8 @@ export const STRIPE_PRODUCTS = {
  * Membership subscription price IDs (live mode).
  */
 export const MEMBERSHIP_PRICES = {
-  monthly: "price_1TafvrPMV5P3vLteuAss2HQB",      // $19/month
-  annual: "price_1TbNCKPMV5P3vLterPzZXdJ6",       // $152/year
+  monthly: MEMBERSHIP_OFFERS.monthly.priceId,       // $19/month
+  annual: MEMBERSHIP_OFFERS.annual.priceId,         // $152/year
   annualLegacy: "price_1TbEW0PMV5P3vLtenCWJelOV",  // $182/year (legacy)
 } as const;
 

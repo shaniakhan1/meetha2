@@ -1,3 +1,5 @@
+import { MEMBERSHIP_OFFERS } from "@shared/membership";
+import { MembershipCheckoutButton } from "@/components/MembershipCheckoutButton";
 import { useState, useEffect, useRef } from "react";
 import { saveOrShareBlob } from "@/lib/saveOrShare";
 import { useLocation } from "wouter";
@@ -141,11 +143,11 @@ export default function Generate() {
     onError: (err) => { toast.error("Could not start checkout: " + err.message); },
   });
   const handleMembershipMonthly = () => {
-    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: "price_1TafvrPMV5P3vLteuAss2HQB" });
+    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.monthly.priceId });
     toast.info("Opening secure checkout...");
   };
   const handleMembershipAnnual = () => {
-    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: "price_1TbNCKPMV5P3vLterPzZXdJ6" });
+    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.annual.priceId });
     toast.info("Opening secure checkout...");
   };
 
@@ -448,8 +450,8 @@ export default function Generate() {
             <p className="font-sans font-light text-xs text-charcoal-soft leading-relaxed mb-6">Get 3 more looks instantly, or unlock 25 every month with Membership.</p>
             <div className="space-y-3">
               <button onClick={handleSparkPack} disabled={creditPackMutation.isPending} className="btn-luxury btn-gold w-full text-center block disabled:opacity-60">{creditPackMutation.isPending ? "Opening..." : "3 more looks — $5"}</button>
-              <button onClick={handleMembershipMonthly} disabled={subscriptionCheckoutMutation.isPending} className="btn-luxury w-full text-center block disabled:opacity-60 border border-charcoal/20">{subscriptionCheckoutMutation.isPending ? "Opening..." : "Membership — $19 / month (25 looks)"}</button>
-              <button onClick={handleMembershipAnnual} disabled={subscriptionCheckoutMutation.isPending} className="w-full py-3 font-sans text-xs tracking-widest uppercase text-charcoal-soft/60 hover:text-charcoal-soft transition-colors text-center block disabled:opacity-60">Annual plan (save 20%)</button>
+              <MembershipCheckoutButton cadence="monthly" onClick={handleMembershipMonthly} pending={subscriptionCheckoutMutation.isPending} className="btn-luxury w-full text-center block disabled:opacity-60 border border-charcoal/20" />
+              <MembershipCheckoutButton cadence="annual" onClick={handleMembershipAnnual} pending={subscriptionCheckoutMutation.isPending} className="w-full py-3 font-sans text-xs tracking-widest uppercase text-charcoal-soft hover:text-charcoal-soft transition-colors text-center block disabled:opacity-60" />
             </div>
           </div>
         </div>
@@ -465,8 +467,8 @@ export default function Generate() {
             <h2 className="font-serif text-2xl text-charcoal mb-2">You've seen what your look can do.</h2>
             <p className="font-sans font-light text-xs text-charcoal-soft leading-relaxed mb-6">Your free personalized look has been used. Membership unlocks 25 generations per month so you can keep creating content that actually looks like you.</p>
             <div className="space-y-3">
-              <button onClick={handleMembershipMonthly} disabled={subscriptionCheckoutMutation.isPending} className="btn-luxury btn-gold w-full text-center block disabled:opacity-60">{subscriptionCheckoutMutation.isPending ? "Opening..." : "Membership — $19 / month"}</button>
-              <button onClick={handleMembershipAnnual} disabled={subscriptionCheckoutMutation.isPending} className="w-full py-3 font-sans text-xs tracking-widest uppercase text-charcoal-soft/60 hover:text-charcoal-soft transition-colors text-center block disabled:opacity-60">Annual plan (save 20%)</button>
+              <MembershipCheckoutButton cadence="monthly" onClick={handleMembershipMonthly} pending={subscriptionCheckoutMutation.isPending} className="btn-luxury btn-gold w-full text-center block disabled:opacity-60" />
+              <MembershipCheckoutButton cadence="annual" onClick={handleMembershipAnnual} pending={subscriptionCheckoutMutation.isPending} className="w-full py-3 font-sans text-xs tracking-widest uppercase text-charcoal-soft hover:text-charcoal-soft transition-colors text-center block disabled:opacity-60" />
             </div>
           </div>
         </div>

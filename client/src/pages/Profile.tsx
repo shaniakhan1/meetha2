@@ -1,3 +1,5 @@
+import { MEMBERSHIP_OFFERS } from "@shared/membership";
+import { MembershipCheckoutButton } from "@/components/MembershipCheckoutButton";
 import { PORTRAIT_CONSENT_TEXT, PORTRAIT_CONSENT_VERSION } from "@shared/mediaConsent";
 import { useState, useEffect, useRef } from "react";
 import { saveOrShare, saveOrShareBlob } from "@/lib/saveOrShare";
@@ -48,7 +50,6 @@ export default function Profile() {
   const credits = creditsQuery.data;
   const brief = briefQuery.data;
 
-  const MEMBERSHIP_MONTHLY_PRICE = "price_1TafvrPMV5P3vLteuAss2HQB";
   const isFree = !credits || credits.tier === "free";
   const generationsUsed = credits ? (credits.total_used ?? 0) : 0;
   const generationsAllowed = isFree ? 1 : 25;
@@ -304,13 +305,7 @@ export default function Profile() {
             )}
           </div>
           {isFree && (
-            <button
-              onClick={() => createSubscriptionCheckout.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_MONTHLY_PRICE })}
-              disabled={createSubscriptionCheckout.isPending}
-              className="btn-luxury btn-gold w-full mt-3"
-            >
-              {createSubscriptionCheckout.isPending ? "Loading..." : "Membership — $19 / month"}
-            </button>
+            <MembershipCheckoutButton cadence="monthly" onClick={() => createSubscriptionCheckout.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.monthly.priceId })} pending={createSubscriptionCheckout.isPending} className="btn-luxury btn-gold w-full mt-3" />
           )}
           {!isFree && (
             <button
@@ -350,13 +345,7 @@ export default function Profile() {
                       Regenerate
                     </button>
                   ) : (
-                    <button
-                    onClick={() => createSubscriptionCheckout.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_MONTHLY_PRICE })}
-                    disabled={createSubscriptionCheckout.isPending}
-                    className="flex-1 btn-luxury btn-luxury-outline text-sm opacity-60"
-                    >
-                      Regenerate ↑
-                    </button>
+                    <MembershipCheckoutButton cadence="monthly" onClick={() => createSubscriptionCheckout.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.monthly.priceId })} pending={createSubscriptionCheckout.isPending} className="w-full btn-luxury btn-luxury-outline text-sm" wrapperClassName="flex-1" />
                   )}
                 </div>
               </div>
@@ -443,13 +432,7 @@ export default function Profile() {
                   Unlocks after your second generation. Your stylist-grade aesthetic blueprint — palette, metals, makeup direction, fabrics, lighting, and presence — generated from your visual identity.
                 </p>
                 {isFree && (
-                  <button
-                  onClick={() => createSubscriptionCheckout.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_MONTHLY_PRICE })}
-                  disabled={createSubscriptionCheckout.isPending}
-                  className="btn-luxury btn-gold w-full mt-4"
-                  >
-                    {createSubscriptionCheckout.isPending ? "Loading..." : "Unlock Membership"}
-                  </button>
+                  <MembershipCheckoutButton cadence="monthly" onClick={() => createSubscriptionCheckout.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.monthly.priceId })} pending={createSubscriptionCheckout.isPending} className="btn-luxury btn-gold w-full mt-4" />
                 )}
               </div>
             </div>
