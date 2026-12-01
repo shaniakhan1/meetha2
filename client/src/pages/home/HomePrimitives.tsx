@@ -1,3 +1,5 @@
+import { MEMBERSHIP_OFFERS } from "@shared/membership";
+import { MembershipCheckoutButton } from "@/components/MembershipCheckoutButton";
 import { useState } from "react";
 
 export function SectionLabel({ children, light = false }: { children: string; light?: boolean }) {
@@ -46,6 +48,8 @@ export function PricingSection({
   checkoutPending: boolean;
 }) {
   const [annual, setAnnual] = useState(true);
+  const cadence = annual ? "annual" : "monthly";
+  const offer = MEMBERSHIP_OFFERS[cadence];
 
   const starterLink = annual
     ? import.meta.env.VITE_STRIPE_STARTER_ANNUAL_LINK
@@ -130,8 +134,8 @@ export function PricingSection({
             </span>
             <SectionLabel light>Membership</SectionLabel>
             <div className="mt-5 flex items-end justify-between gap-4">
-              <h3 className="font-serif text-3xl font-light text-cream">{annual ? "$152" : "$19"}</h3>
-              <p className="font-sans text-sm text-cream/50">{annual ? "per year" : "per month"}</p>
+              <h3 className="font-serif text-3xl font-light text-cream">{offer.price}</h3>
+              <p className="font-sans text-sm text-cream/50">per {offer.period}</p>
             </div>
             <p className="mt-4 font-sans text-sm font-light leading-7 text-cream/60">
               For building a recognizable visual identity across more moments, outfits, and seasons.
@@ -143,14 +147,14 @@ export function PricingSection({
               <li>Access to every styling world</li>
             </ul>
             <div className="mt-auto pt-10">
-              <button
-                type="button"
+              <MembershipCheckoutButton
+                cadence={cadence}
                 onClick={handleMembershipClick}
-                disabled={checkoutPending}
+                pending={checkoutPending}
+                action="Become a member"
+                dark
                 className="min-h-12 bg-gold px-7 py-3.5 font-sans text-xs tracking-[0.16em] uppercase text-charcoal transition-opacity disabled:opacity-60"
-              >
-                {checkoutPending ? "Opening checkout..." : "Become a member"}
-              </button>
+              />
             </div>
           </div>
         </div>

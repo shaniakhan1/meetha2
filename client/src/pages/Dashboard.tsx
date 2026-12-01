@@ -1,3 +1,5 @@
+import { MEMBERSHIP_OFFERS } from "@shared/membership";
+import { MembershipCheckoutButton } from "@/components/MembershipCheckoutButton";
 import { useState, useEffect, useRef } from "react";
 import { saveOrShareBlob } from "@/lib/saveOrShare";
 import { useLocation } from "wouter";
@@ -105,11 +107,11 @@ export default function Dashboard() {
     onError: (err) => { toast.error("Could not start checkout: " + err.message); },
   });
   const handleMembershipMonthly = () => {
-    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: "price_1TafvrPMV5P3vLteuAss2HQB" });
+    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.monthly.priceId });
     toast.info("Opening secure checkout...");
   };
   const handleMembershipAnnual = () => {
-    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: "price_1TbNCKPMV5P3vLterPzZXdJ6" });
+    subscriptionCheckoutMutation.mutate({ origin: window.location.origin, priceId: MEMBERSHIP_OFFERS.annual.priceId });
     toast.info("Opening secure checkout...");
   };
 
@@ -449,20 +451,8 @@ export default function Dashboard() {
               >
                 {creditPackMutation.isPending ? "Opening..." : "3 more looks — $5"}
               </button>
-              <button
-                onClick={() => { setShowUpgradeModal(false); handleMembershipMonthly(); }}
-                disabled={subscriptionCheckoutMutation.isPending}
-                className="btn-luxury w-full text-center block disabled:opacity-60 border border-charcoal/20"
-              >
-                {subscriptionCheckoutMutation.isPending ? "Opening..." : "Membership — $19 / month (25 looks)"}
-              </button>
-              <button
-                onClick={() => { setShowUpgradeModal(false); handleMembershipAnnual(); }}
-                disabled={subscriptionCheckoutMutation.isPending}
-                className="w-full py-3 font-sans text-xs tracking-widest uppercase text-charcoal-soft/60 hover:text-charcoal-soft transition-colors text-center block disabled:opacity-60"
-              >
-                Annual plan (save up to 40%)
-              </button>
+              <MembershipCheckoutButton cadence="monthly" onClick={() => { setShowUpgradeModal(false); handleMembershipMonthly(); }} pending={subscriptionCheckoutMutation.isPending} className="btn-luxury w-full text-center block disabled:opacity-60 border border-charcoal/20" />
+              <MembershipCheckoutButton cadence="annual" onClick={() => { setShowUpgradeModal(false); handleMembershipAnnual(); }} pending={subscriptionCheckoutMutation.isPending} className="w-full py-3 font-sans text-xs tracking-widest uppercase text-charcoal-soft hover:text-charcoal-soft transition-colors text-center block disabled:opacity-60" />
             </div>
           </div>
         </div>
@@ -712,20 +702,8 @@ export default function Dashboard() {
             >
               {creditPackMutation.isPending ? "Opening..." : "3 more looks — $5"}
             </button>
-            <button
-              onClick={handleMembershipMonthly}
-              disabled={subscriptionCheckoutMutation.isPending}
-              className="font-sans text-xs text-gold hover:text-charcoal transition-colors tracking-wide block w-full disabled:opacity-60 py-2"
-            >
-              {subscriptionCheckoutMutation.isPending ? "Opening..." : "Membership — $19 / month (25 looks)"}
-            </button>
-            <button
-              onClick={handleMembershipAnnual}
-              disabled={subscriptionCheckoutMutation.isPending}
-              className="font-sans text-xs text-charcoal-soft/50 hover:text-charcoal-soft transition-colors tracking-wide block w-full disabled:opacity-60"
-            >
-              Annual plans (save up to 40%)
-            </button>
+            <MembershipCheckoutButton cadence="monthly" onClick={handleMembershipMonthly} pending={subscriptionCheckoutMutation.isPending} className="font-sans text-xs text-gold hover:text-charcoal transition-colors tracking-wide block w-full disabled:opacity-60 py-2" />
+            <MembershipCheckoutButton cadence="annual" onClick={handleMembershipAnnual} pending={subscriptionCheckoutMutation.isPending} className="font-sans text-xs text-charcoal-soft hover:text-charcoal-soft transition-colors tracking-wide block w-full disabled:opacity-60" />
           </div>
         )}
 
@@ -1062,7 +1040,7 @@ export default function Dashboard() {
                         onClick={() => { setExpandedId(null); navigate("/profile"); }}
                         className="w-full font-sans text-[10px] tracking-widest uppercase text-gold/30 hover:text-gold/60 transition-colors py-1 min-h-[32px] border-t border-cream/5 mt-1 pt-2"
                       >
-                        Upgrade for unlimited generations
+                        See membership pricing
                       </button>
                     )}
                   </div>

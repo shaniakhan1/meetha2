@@ -74,7 +74,7 @@ export default function Terms() {
           <section className="space-y-3">
             <h2 className="font-serif text-lg text-charcoal">6. Credits and subscriptions</h2>
             <p>
-              Free accounts receive a limited number of generation credits. Paid plans (Starter and Pro) are billed monthly via Stripe. Subscriptions renew automatically unless cancelled before the renewal date.
+              Free accounts receive a limited number of generation credits. Paid subscriptions are billed by Stripe on the monthly or annual schedule you select. They renew automatically unless you cancel before the renewal date. To cancel, go to Profile → Manage Membership. If you can’t find that option, email hello@meetha.studio before renewal. The $5 Spark Pack is a separate one-time purchase and does not renew.
             </p>
             <p>
               Credits do not roll over between billing periods. We do not offer refunds for unused credits or partial billing periods, except where required by applicable law.

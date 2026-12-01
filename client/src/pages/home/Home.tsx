@@ -1,3 +1,4 @@
+import { MEMBERSHIP_OFFERS } from "@shared/membership";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -37,12 +38,9 @@ export default function Home() {
   });
 
   const handleMembershipCheckout = (annual: boolean) => {
-    const MONTHLY_PRICE = "price_1TafvrPMV5P3vLteuAss2HQB";
-    const ANNUAL_PRICE = "price_1TbNCKPMV5P3vLterPzZXdJ6";
-
     subscriptionCheckoutMutation.mutate({
       origin: window.location.origin,
-      priceId: annual ? ANNUAL_PRICE : MONTHLY_PRICE,
+      priceId: MEMBERSHIP_OFFERS[annual ? "annual" : "monthly"].priceId,
     });
   };
 
