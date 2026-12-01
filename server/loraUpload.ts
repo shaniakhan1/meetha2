@@ -24,6 +24,7 @@ import { sendLoraReadyEmail, sendLoraFailedEmail, sendLoraTrainingStartedEmail }
 import { claimLoraEmailSlot } from "./db";
 import { startPolling } from "./loraPoller";
 import { emitEvent } from "./eventLog";
+import { hasCurrentMediaConsent, recordMediaConsent } from "./mediaConsentReceipt";
 
 const BASE_URL =
   process.env.NODE_ENV === "production"
@@ -150,6 +151,11 @@ export async function handleLoraUpload(req: Request, res: Response) {
     const userId = await resolveUserId(req);
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
+    const assertedConsent = req.body?.portraitConsentVersion;
+    if (req.body?.portraitConsentAccepted !== "true" || !hasCurrentMediaConsent("portrait_training", assertedConsent)) {
+      return res.status(400).json({ error: "Please refresh and confirm the current photo consent before training." });
+    }
+
     // Guard: reject if a training job is already in progress for this user
     const existingProfile = await getProfile(userId);
     if (existingProfile?.lora_status === "training") {
@@ -172,6 +178,9 @@ export async function handleLoraUpload(req: Request, res: Response) {
       }))
     );
 
+    if (await recordMediaConsent(userId, "portrait_training", assertedConsent) !== "recorded") {
+      return res.status(503).json({ error: "Could not record photo consent. No photos were sent for training. Please try again." });
+    }
     const { requestId, triggerPhrase } = await submitLoraTraining(images, userId);
 
     // Save training state + photo count to profile immediately (don't wait for vision analysis).

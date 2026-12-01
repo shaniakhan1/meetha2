@@ -1,3 +1,4 @@
+import { PORTRAIT_CONSENT_TEXT, PORTRAIT_CONSENT_VERSION } from "@shared/mediaConsent";
 import { useState, useEffect, useRef } from "react";
 import { saveOrShare, saveOrShareBlob } from "@/lib/saveOrShare";
 import { useLocation } from "wouter";
@@ -150,6 +151,8 @@ export default function Profile() {
       // This keeps 10-20 iPhone photos well under the 32MB Cloud Run request limit
       const compressed = await Promise.all(loraPhotos.map((f) => compressImage(f)));
       const formData = new FormData();
+      formData.append("portraitConsentVersion", PORTRAIT_CONSENT_VERSION);
+      formData.append("portraitConsentAccepted", "true");
       compressed.forEach((blob, i) => formData.append("photos", blob, `photo_${i + 1}.jpg`));
       setUploadPhase("uploading");
       const res = await fetch("/api/lora/upload", { method: "POST", body: formData, credentials: "include" });
@@ -584,7 +587,7 @@ export default function Profile() {
                     </div>
                   </div>
                   <p className="font-sans text-xs text-charcoal-soft leading-relaxed">
-                    I confirm that I am 18 or older, I own or have the right to use all photos I am uploading, all people depicted are adults who have consented to this use, and I agree to Meetha processing these photos to train a personal AI model solely for my use. I can delete my model anytime.
+                    {PORTRAIT_CONSENT_TEXT} <a href="/privacy" target="_blank" rel="noreferrer" className="underline">Privacy policy</a>
                   </p>
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -761,7 +764,7 @@ function DeleteAccountButton({ onDeleted }: { onDeleted: () => void }) {
   return (
     <div className="border border-red-200 bg-red-50/40 p-4 space-y-3">
       <p className="font-sans text-xs text-charcoal-soft leading-relaxed">
-        This will permanently delete your account, all generated images, and all data. This cannot be undone.
+        This removes your account and activity history. It can’t be undone. To request removal of stored media or your personal model, email hello@meetha.studio.
       </p>
       <div className="flex gap-2">
         <button
@@ -769,7 +772,7 @@ function DeleteAccountButton({ onDeleted }: { onDeleted: () => void }) {
           disabled={deleteAccount.isPending}
           className="flex-1 py-2 font-sans text-xs tracking-widest uppercase text-white bg-red-500 hover:bg-red-600 transition-colors"
         >
-          {deleteAccount.isPending ? "Deleting..." : "Yes, delete everything"}
+          {deleteAccount.isPending ? "Deleting..." : "Yes, delete my account"}
         </button>
         <button
           onClick={() => setConfirming(false)}
