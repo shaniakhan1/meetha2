@@ -167,9 +167,6 @@ export async function handleLoraUpload(req: Request, res: Response) {
       return res.status(400).json({ error: "Please upload at least 5 photos for best results" });
     }
 
-    // Emit upload_started immediately so we can track drop-off vs completion
-    emitEvent("upload_started", userId, { photo_count: files.length });
-
     // Convert all photos to JPEG (handles HEIC/HEIF from iPhones and other formats)
     const images = await Promise.all(
       files.map(async (f, i) => ({
@@ -181,6 +178,7 @@ export async function handleLoraUpload(req: Request, res: Response) {
     if (await recordMediaConsent(userId, "portrait_training", assertedConsent) !== "recorded") {
       return res.status(503).json({ error: "Could not record photo consent. No photos were sent for training. Please try again." });
     }
+    emitEvent("upload_started", userId, { photo_count: files.length });
     const { requestId, triggerPhrase } = await submitLoraTraining(images, userId);
 
     // Save training state + photo count to profile immediately (don't wait for vision analysis).
