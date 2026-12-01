@@ -15,7 +15,7 @@ function getResend() {
 
 // ─── Shared HTML primitives ───────────────────────────────────────────────────
 
-function emailWrapper(body: string): string {
+function emailWrapper(body: string, footer = "Visual identity. Cinematic portraits. Styling direction."): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +43,7 @@ function emailWrapper(body: string): string {
           <tr>
             <td style="padding:24px 48px;border-top:1px solid #e8e0d5;text-align:center;">
               <p style="margin:0;font-size:11px;color:#b0a898;font-family:system-ui,sans-serif;letter-spacing:0.05em;">
-                Visual identity. Cinematic portraits. Styling direction.
+                ${footer}
               </p>
             </td>
           </tr>
@@ -287,9 +287,6 @@ export async function sendLoraOnboardingNudgeEmail({
 
 export async function sendWelcomeEmail({
   to,
-  name,
-  generateUrl,
-  templatesUrl,
 }: {
   to: string;
   name: string | null;
@@ -297,44 +294,25 @@ export async function sendWelcomeEmail({
   templatesUrl: string;
 }): Promise<void> {
   const resend = getResend();
-  const firstName = name?.split(" ")[0] ?? "there";
-
   const body = `
-    <p style="margin:0 0 8px;font-size:13px;letter-spacing:0.1em;color:#8b7355;text-transform:uppercase;font-family:system-ui,sans-serif;">
-      Welcome to Meetha
-    </p>
     <h1 style="margin:0 0 24px;font-size:28px;font-weight:400;color:#2c1810;line-height:1.3;">
-      A visual identity experience designed to help you see yourself the way a stylist, photographer, and creative director would.
+      Your Meetha account is ready
     </h1>
     <p style="margin:0 0 16px;font-size:15px;color:#5c4a3a;line-height:1.7;font-family:system-ui,sans-serif;">
-      You have 1 free generation waiting.
+      You can sign in with the email address you used to create your account.
     </p>
-    <p style="margin:0 0 4px;font-size:15px;color:#5c4a3a;line-height:1.7;font-family:system-ui,sans-serif;">Inside, you'll receive:</p>
-    <ul style="margin:0 0 24px;padding-left:20px;font-size:15px;color:#5c4a3a;line-height:2;font-family:system-ui,sans-serif;">
-      <li>cinematic portrait generations</li>
-      <li>personalized styling direction</li>
-      <li>visual identity insights</li>
-      <li>aesthetic references tailored to your features, energy, and presence</li>
-    </ul>
-    <p style="margin:0 0 4px;font-size:15px;color:#5c4a3a;line-height:1.9;font-family:system-ui,sans-serif;">No posing stress.</p>
-    <p style="margin:0 0 4px;font-size:15px;color:#5c4a3a;line-height:1.9;font-family:system-ui,sans-serif;">No endless Pinterest scrolling.</p>
-    <p style="margin:0 0 32px;font-size:15px;color:#5c4a3a;line-height:1.9;font-family:system-ui,sans-serif;">No guessing what suits you.</p>
-    <p style="margin:0 0 32px;font-size:15px;color:#5c4a3a;line-height:1.7;font-family:system-ui,sans-serif;">
-      Just upload your photos and discover the version of you that already exists visually.
-    </p>
-    ${ctaButton(generateUrl, "Discover Your Visual Identity")}
-    <p style="margin:0 0 8px;font-size:13px;color:#8b7355;line-height:1.6;font-family:system-ui,sans-serif;text-align:center;">
-      Or explore the <a href="${templatesUrl}" style="color:#8b7355;">template library</a> for inspiration.
-    </p>
-  `;
-
-  const text = `Welcome to Meetha.\n\nA visual identity experience designed to help you see yourself the way a stylist, photographer, and creative director would.\n\nYou have 1 free generation waiting.\n\nInside, you'll receive:\n- cinematic portrait generations\n- personalized styling direction\n- visual identity insights\n- aesthetic references tailored to your features, energy, and presence\n\nNo posing stress.\nNo endless Pinterest scrolling.\nNo guessing what suits you.\n\nJust upload your photos and discover the version of you that already exists visually.\n\nBegin your first generation: ${generateUrl}\n\nOr explore the template library: ${templatesUrl}`;
+    <p style="margin:0;font-size:15px;color:#5c4a3a;line-height:1.7;font-family:system-ui,sans-serif;">
+      Need help, or didn't create an account? Reply to this email or contact
+      <a href="mailto:${FROM_ADDRESS}">${FROM_ADDRESS}</a>.
+    </p>`;
+  const text = `Your Meetha account is ready.\n\nYou can sign in with the email address you used to create your account.\n\nNeed help, or didn't create an account? Reply to this email or contact ${FROM_ADDRESS}.`;
 
   const { error } = await resend.emails.send({
     from: `${FROM_NAME} <${FROM_ADDRESS}>`,
     to,
-    subject: `Welcome to Meetha, ${firstName}.`,
-    html: emailWrapper(body),
+    replyTo: FROM_ADDRESS,
+    subject: "Your Meetha account is ready",
+    html: emailWrapper(body, "Meetha account support"),
     text,
   });
 
