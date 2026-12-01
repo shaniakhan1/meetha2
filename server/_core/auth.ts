@@ -47,6 +47,29 @@ export function getMappedLegacyUserId(appMetadata: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null;
 }
 
+const supabaseSubject = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type AuthProviderIdentity = { id: string; email?: string | null; app_metadata?: unknown };
+function isTrustedLegacyBinding(row: DbUser, identity: AuthProviderIdentity): boolean {
+  const email = identity.email?.trim().toLowerCase();
+  return !!email && email === row.email?.trim().toLowerCase() &&
+    getMappedLegacyUserId(identity.app_metadata) === row.id;
+}
+
+/** Do not let an old cookie pointing at a row silently inherit admin. */
+async function authorizedSessionUser(row: DbUser | null, session: SessionClaims): Promise<DbUser | null> {
+  if (!row || row.role !== "admin") return row;
+  if (!supabaseSubject.test(session.sub)) return null;
+  if (row.open_id === session.sub) return row;
+  try {
+    const { data, error } = await getSupabaseAdmin().auth.admin.getUserById(session.sub);
+    const provider = data?.user;
+    return !error && provider?.id === session.sub && isTrustedLegacyBinding(row, provider) ? row : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createSessionToken(
   userId: string,
   email: string,
@@ -91,12 +114,11 @@ export async function authenticateRequest(req: Request): Promise<DbUser | null> 
   if (!session) return null;
 
   if (session.legacyUserId) {
-    return db.getUserById(session.legacyUserId);
+    return authorizedSessionUser(await db.getUserById(session.legacyUserId), session);
   }
 
   // session.sub is the Supabase auth user ID (UUID), stored as open_id for non-duplicate identities
-  const user = await db.getUserByOpenId(session.sub);
-  return user;
+  return authorizedSessionUser(await db.getUserByOpenId(session.sub), session);
 }
 
 // ─── Express Route Handlers ───────────────────────────────────────────────────
@@ -181,8 +203,7 @@ export async function handleSetSession(req: Request, res: Response) {
     const mappedLegacyUserId = getMappedLegacyUserId(supabaseUser.app_metadata);
     if (mappedLegacyUserId) {
       const mappedUser = await db.getUserById(mappedLegacyUserId);
-      const emailMatches = mappedUser?.email?.trim().toLowerCase() === supabaseUser.email?.trim().toLowerCase();
-      if (!mappedUser || !emailMatches) {
+      if (!mappedUser || !isTrustedLegacyBinding(mappedUser, supabaseUser)) {
         console.error("[Auth] Rejected invalid legacy-user mapping for Supabase Auth identity");
         return res.status(409).json({ error: "Account mapping needs review. Please contact support." });
       }
@@ -193,6 +214,7 @@ export async function handleSetSession(req: Request, res: Response) {
         email: supabaseUser.email ?? null,
         name: supabaseUser.user_metadata?.full_name ?? supabaseUser.email?.split("@")[0] ?? null,
         loginMethod: "magic_link",
+        verifiedEmailForLegacyAdoption: Boolean(supabaseUser.email_confirmed_at),
       });
       dbUser = result.user;
       isNew = result.isNew;
