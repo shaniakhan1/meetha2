@@ -1,0 +1,20 @@
+# Meetha privacy validation and release gates
+
+No member or provider data was accessed. The draft does not have a deletion worker and cannot delete an account, storage object, model, provider request, or historical log.
+
+## What an account request now means in the draft
+
+The existing Profile entry point becomes an explicit authenticated request, with an idempotent receipt. The route takes no owner ID, provider ID, link, or path from the browser. The signed session owner and verified Supabase subject are bound to the receipt, so a current legacy-mapped account is not accidentally treated as the old identity string when ownership is reviewed. It stores a minimal private snapshot before any account pointers can be discarded. The account remains active; a request is not completion. A failure returns no receipt and performs no deletion. Receipt access does not expose the private manifest.
+
+This changes immediate account removal to a review flow. **Do not release until a named operator is assigned, monitoring/status follow-up and fulfillment timing are in place, and the existing owner ability to complete account removal is preserved.** This migration creates only the private receipt schema and function; it does not activate a purge. Treat the snapshot as preliminary: it does not lock out new uploads and may miss orphaned/replaced or in-flight media. Before fulfillment, personally verify recent ownership, freeze new work for that account, and reconcile/refresh the authoritative inventory. Do not run any deletion during an applicable evidence hold. Avoid storing raw provider locators longer than required; require encryption/access review and a scrub schedule for completed or abandoned requests. Keep member access and requests separate from billing/financial records and confirm resulting subscription handling before a future fulfillment release.
+
+## Artifact ledger before a future worker
+
+- Supabase: map existing account-owned generated images/cards and other owned prefixes. Account deletion used to lose those links. Current Profile can reference only the latest calibration/previews; owner-bound prior uploads and orphaned app objects require independent reconciliation. Use Storage API, never delete storage metadata with SQL.
+- Fal source ZIP/archive: initial CDN locator is not stored by the app. A verified same-team training request plus the provider's authorized history may recover it; never guess filenames or search unrelated members. Unknown or expired histories remain “Needs review” absent provider verification. Keep historical request references separate from the input URL until resolved.
+- Fal request IDs and current trained weights: current profile and some events store them; old retrains and old video/image output references can be missing. Deleting a completed request's history does not remove input files and can report per-output failures. Treat input CDN assets, request history, output assets and trained weights as distinct. Record new asset IDs before mutation and confirm exact account/ownership plus any scoped hold.
+- Manus Forge/OpenAI: existing vision/transcription paths do not give the app a dependable per-account request-to-artifact ledger for all historic calls. Verify approved account retention/deletion terms and provider evidence, and keep these records open if unknown. Do not request provider deletion, upload new material, or alter a provider setting during validation.
+
+## Test boundaries
+
+Local HTTP fixture uses actual Express handlers, auth-session route, signed-cookie verification, tRPC procedures, consent helper and multipart parsing. Only the providers, data store and emails are mocked. A synthetic PostgreSQL run additionally tests the migration’s owner binding, idempotency, receipt isolation and absence of account deletion. No production credentials, app authentication, provider processing, billing, delivery, worker or signed-in browser behavior are validated by those tests. No timing or legal compliance claim.

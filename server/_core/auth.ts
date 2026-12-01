@@ -173,8 +173,6 @@ export async function handleSetSession(req: Request, res: Response) {
     return res.status(401).json({ error: "Invalid access token" });
   }
 
-  console.log("[Auth] supabaseUser id:", supabaseUser.id, "email:", supabaseUser.email);
-
   // Approved duplicate-email groups are anchored through trusted server-side
   // Supabase app_metadata. This deliberately avoids rewriting legacy open_id values.
   let dbUser: Awaited<ReturnType<typeof db.upsertUser>>["user"] = null;

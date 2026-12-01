@@ -1,3 +1,4 @@
+import { requestAccountErasure } from "./accountErasure";
 import { CALIBRATION_CONSENT_VERSION } from "@shared/mediaConsent";
 import { recordMediaConsent } from "./mediaConsentReceipt";
 import * as Sentry from "@sentry/node";
@@ -33,7 +34,6 @@ import {
   getOrCreateReferralCode,
   getUserByReferralCode,
   getReferralsByUser,
-  deleteUserAccount,
   updateAestheticBrief,
   updateLoraProfile,
   updateGenerationCardUrl,
@@ -2723,10 +2723,8 @@ Be hyper-specific and visual. No generic phrases. This paragraph will be used wo
 
   account: router({
     delete: protectedProcedure
-      .mutation(async ({ ctx }) => {
-        await deleteUserAccount(ctx.user.id, ctx.user.open_id);
-        return { success: true };
-      }),
+      .input(z.object({ confirmation: z.literal("delete-my-account") }).strict())
+      .mutation(({ ctx }) => requestAccountErasure(ctx.user, ctx.req)),
   }),
 
   feedback: router({
