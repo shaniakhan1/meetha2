@@ -52,7 +52,7 @@ export function PricingSection({
   const offer = MEMBERSHIP_OFFERS[cadence];
 
   const starterLink = annual
-    ? import.meta.env.VITE_STRIPE_STARTER_ANNUAL_LINK
+    ? MEMBERSHIP_OFFERS.annual.publicPaymentLink
     : import.meta.env.VITE_STRIPE_STARTER_LINK;
 
   const handleMembershipClick = () => {

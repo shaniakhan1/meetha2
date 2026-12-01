@@ -25,6 +25,18 @@ describe("recurring membership checkout disclosures", () => {
     expect(MEMBERSHIP_OFFERS[cadence].priceId).toBe(MEMBERSHIP_PRICES[cadence]);
   });
 
+  it("binds the signed-out annual CTA to the verified $152 link rather than a stale build-time variable", () => {
+    const homepage = readFileSync(new URL("../client/src/pages/home/HomePrimitives.tsx", import.meta.url), "utf8");
+    expect(MEMBERSHIP_OFFERS.annual).toMatchObject({
+      price: "$152",
+      period: "year",
+      publicPaymentLink: "https://buy.stripe.com/4gMcN75JeaFZ0gv3pX6Vq0b",
+    });
+    expect(homepage).toContain("MEMBERSHIP_OFFERS.annual.publicPaymentLink");
+    expect(homepage).not.toContain("VITE_STRIPE_STARTER_ANNUAL_LINK");
+    expect(homepage).toContain("import.meta.env.VITE_STRIPE_STARTER_LINK");
+  });
+
   it("keeps every currently reachable recurring purchase entry alongside disclosure", () => {
     const pages = {
       "Generate.tsx": 4, "Dashboard.tsx": 4, "Profile.tsx": 3, "home/HomePrimitives.tsx": 1,
