@@ -77,7 +77,7 @@ export default function Privacy() {
           <section className="space-y-3">
             <h2 className="font-serif text-lg text-charcoal">6. Data retention</h2>
             <p>
-              We retain account data while your account is active. In-app account deletion removes your account and its app records. Stored media, provider-held copies and model files may require separate removal. Contact hello@meetha.studio to request deletion of those files and get confirmation of what was removed. We may retain records when required by law. This update does not reduce the commitments that applied when your data was collected or your rights under applicable law.
+              We retain account data while your account is active. An in-app request starts review of account and file removal, including copies or personal models held by providers. A receipt is not confirmation of deletion. Contact hello@meetha.studio if you need help with the requested scope or confirmation. We may retain records when required by law. This update does not reduce the commitments that applied when your data was collected or your rights under applicable law.
             </p>
           </section>
 

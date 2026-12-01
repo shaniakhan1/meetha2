@@ -738,7 +738,7 @@ export default function Profile() {
 
         {/* Delete account */}
         <div className="pt-2 pb-8">
-          <DeleteAccountButton onDeleted={() => { logout(); navigate("/"); }} />
+          <DeleteAccountButton />
         </div>
 
       </div>
@@ -746,17 +746,24 @@ export default function Profile() {
   );
 }
 
-function DeleteAccountButton({ onDeleted }: { onDeleted: () => void }) {
+function DeleteAccountButton() {
   const [confirming, setConfirming] = useState(false);
   const deleteAccount = trpc.account.delete.useMutation({
-    onSuccess: onDeleted,
     onError: (err) => toast.error(err.message),
   });
+
+  if (deleteAccount.data?.status === "received") {
+    return (
+      <p role="status" className="font-sans text-xs text-charcoal-soft">
+        Account removal requested. Receipt #{deleteAccount.data.receipt}. Your account and files have not been deleted yet.
+      </p>
+    );
+  }
 
   if (!confirming) {
     return (
       <button onClick={() => setConfirming(true)} className="w-full font-sans text-xs text-charcoal-soft/40 hover:text-red-400 transition-colors py-1">
-        Delete my account
+        Request account removal
       </button>
     );
   }
@@ -764,15 +771,15 @@ function DeleteAccountButton({ onDeleted }: { onDeleted: () => void }) {
   return (
     <div className="border border-red-200 bg-red-50/40 p-4 space-y-3">
       <p className="font-sans text-xs text-charcoal-soft leading-relaxed">
-        This removes your account and activity history. It can’t be undone. To request removal of stored media or your personal model, email hello@meetha.studio.
+        Request removal of your account, stored media and personal model. We’ll review the request before deleting anything. Your account stays available while we review.
       </p>
       <div className="flex gap-2">
         <button
-          onClick={() => deleteAccount.mutate()}
+          onClick={() => deleteAccount.mutate({ confirmation: "delete-my-account" })}
           disabled={deleteAccount.isPending}
           className="flex-1 py-2 font-sans text-xs tracking-widest uppercase text-white bg-red-500 hover:bg-red-600 transition-colors"
         >
-          {deleteAccount.isPending ? "Deleting..." : "Yes, delete my account"}
+          {deleteAccount.isPending ? "Submitting..." : "Yes, request removal"}
         </button>
         <button
           onClick={() => setConfirming(false)}
