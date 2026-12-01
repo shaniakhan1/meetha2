@@ -1,0 +1,22 @@
+Upstream web CSS: https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap
+
+Filename  SHA-256  source
+cormorantgaramond-v21-4ae4c5da.woff2  ae25de0507a445fd9e953e90432ae75b1ee2eccb48370a6ced4934551eb56fc3  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtFmSq17w.woff2
+cormorantgaramond-v21-954d6382.woff2  cb13c04533ee98c94e49a053b9f4d39bf616fd7ba6360d71aead92a78dc571f7  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtMmSq17w.woff2
+cormorantgaramond-v21-4c494e01.woff2  b8ecb4ae898cd9ccae2f2d18fd364f6593bb67776060f9b5d833cec65d34d112  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtHmSq17w.woff2
+cormorantgaramond-v21-8fbaa36d.woff2  cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2
+cormorantgaramond-v21-291655ad.woff2  6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2
+cormorantgaramond-v21-c4be8938.woff2  a4d7cf345b8091e1d2c8c5c8fa3bd0f9bb9d00bc8988185471db398ddb5ae4c4  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpHtKgS4.woff2
+cormorantgaramond-v21-53563903.woff2  017fab69b4be8ffc08ca312823327989ade6dc3d948f0afa125e12ec2e5e7ca1  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKgS4.woff2
+cormorantgaramond-v21-c7491161.woff2  6252e819a7665ae512c2d046308a9016ada63c06d0d8f96984c4b29f6c9e1bd2  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpntKgS4.woff2
+cormorantgaramond-v21-a55f75e9.woff2  cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2
+cormorantgaramond-v21-d9ec8210.woff2  d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235  https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2
+inter-v20-95b9ea83.woff2  ca157063339ac4ad418f214f3abfed119b0798ab4d377386ce5c9e5a7a435ebd  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2
+inter-v20-1e8edb2f.woff2  71d5ee93cc1e9f1d520a3a8b66456de18c7879d8df09d57fcd2eaff75fef0075  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2
+inter-v20-6d0a6745.woff2  6e9e020a25f9b56d418f2c085b1d3c09725a4da23fe693a5b463064606732190  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2
+inter-v20-dbc85b0d.woff2  1be3448e292fbf05ffe176fe1e43f135013d50b1e7d324ad1a558f623d3bb6f6  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2
+inter-v20-4c2d4a14.woff2  5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2
+inter-v20-a9d11b3f.woff2  34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2
+inter-v20-e3237528.woff2  3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62  https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2
+cormorant-garamond-LICENSE.txt  60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956  https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt
+inter-LICENSE.txt  5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57  https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt
