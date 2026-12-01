@@ -17,7 +17,7 @@ export default function Privacy() {
         <div>
           <p className="font-sans text-xs tracking-[0.2em] uppercase text-gold mb-4">Legal</p>
           <h1 className="font-serif font-light text-3xl text-charcoal mb-2">Privacy Policy</h1>
-          <p className="font-sans text-xs text-charcoal-soft">Effective date: May 25, 2025</p>
+          <p className="font-sans text-xs text-charcoal-soft">Updated December 1, 2026</p>
         </div>
 
         <div className="space-y-8 font-sans font-light text-sm text-charcoal-soft leading-relaxed">
@@ -34,8 +34,10 @@ export default function Privacy() {
             <ul className="list-disc list-inside space-y-1 pl-2">
               <li>Your email address, used to send you a sign-in link and to identify your account.</li>
               <li>Your display name, if you choose to provide one.</li>
-              <li>Reference images you upload during aesthetic calibration. These are used solely to analyze your visual preferences and are not shared with third parties.</li>
+              <li>Reference images you choose to upload, plus the visual preferences the images are used to identify.</li>
+              <li>Portrait photos you choose to submit for a personal model, details about your appearance derived from those photos, and a record of your agreement to that processing.</li>
               <li>Generated images and captions created through the service, stored so you can access your history.</li>
+              <li>Voice recordings you choose to submit for transcription and use in creating content.</li>
               <li>Usage data such as the number of generations you have made and your current plan tier.</li>
               <li>Basic analytics data (page views, session counts) collected via Umami, a privacy-focused analytics tool that does not use cookies or track individuals across sites.</li>
             </ul>
@@ -49,7 +51,7 @@ export default function Privacy() {
               <li>To process payments through Stripe. We do not store your payment card details.</li>
               <li>To analyze aggregate usage patterns so we can make the product better.</li>
             </ul>
-            <p>We do not sell your data. We do not use your content to train AI models.</p>
+            <p>We do not sell your data. If you opt in to portrait training, Fal.ai uses your photos to create a personal model for you. You can use Meetha without submitting photos. We do not use your photos to train a general Meetha model for other users.</p>
           </section>
 
           <section className="space-y-3">
@@ -57,8 +59,9 @@ export default function Privacy() {
             <p>We use the following third-party services to operate Meetha:</p>
             <ul className="list-disc list-inside space-y-1 pl-2">
               <li><strong>Supabase</strong>: authentication and database hosting.</li>
-              <li><strong>Fal.ai</strong>: AI image and video generation. Your prompts are sent to Fal.ai to produce images. Fal.ai's privacy policy governs their handling of that data.</li>
-              <li><strong>OpenAI</strong>: caption and hook generation. Your aesthetic profile and scene selection are sent to OpenAI to generate copy. OpenAI's privacy policy governs their handling of that data.</li>
+              <li><strong>Fal.ai</strong>: Portrait photos and a training label are sent to Fal.ai when you request a personal model. Image and video prompts and any images needed for the requested generation are also sent to Fal.ai.</li>
+              <li><strong>OpenAI</strong>: OpenAI analyzes the reference images you submit for calibration. It also uses inputs such as your aesthetic profile, scene choice, or transcript to help generate captions, hooks, and other text.</li>
+              <li><strong>Manus Forge</strong>: processes up to two photos for appearance analysis as part of personal portrait setup, and processes a recording if you ask for transcription.</li>
               <li><strong>Resend</strong>: transactional email delivery.</li>
               <li><strong>Stripe</strong>: payment processing.</li>
             </ul>
@@ -74,14 +77,14 @@ export default function Privacy() {
           <section className="space-y-3">
             <h2 className="font-serif text-lg text-charcoal">6. Data retention</h2>
             <p>
-              We retain your account data for as long as your account is active. If you delete your account, all of your personal data, generated content, and uploaded reference images are permanently deleted within 30 days. Anonymized aggregate usage statistics may be retained indefinitely.
+              We retain account data while your account is active. In-app account deletion removes your account and its app records. Stored media, provider-held copies and model files may require separate removal. Contact hello@meetha.studio to request deletion of those files and get confirmation of what was removed. We may retain records when required by law. This update does not reduce the commitments that applied when your data was collected or your rights under applicable law.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-serif text-lg text-charcoal">7. Your rights</h2>
             <p>
-              You have the right to access, correct, or delete your personal data at any time. You can delete your account and all associated data directly from your Profile settings. For any other data requests, contact us at hello@meetha.studio.
+              You have the right to access, correct, or delete your personal data at any time. You can start account deletion in Profile settings. For stored media, personal model removal, or other data requests, contact us at hello@meetha.studio.
             </p>
             <p>
               If you are located in the European Economic Area or the United Kingdom, you have additional rights under GDPR including the right to data portability and the right to lodge a complaint with your local supervisory authority.

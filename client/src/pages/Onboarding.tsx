@@ -1,3 +1,4 @@
+import { PORTRAIT_CONSENT_TEXT, PORTRAIT_CONSENT_VERSION } from "@shared/mediaConsent";
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -182,6 +183,8 @@ export default function Onboarding() {
       // This keeps 10-20 iPhone photos well under the 32MB proxy request limit
       const compressed = await Promise.all(loraFiles.map((f) => compressImage(f)));
       const formData = new FormData();
+      formData.append("portraitConsentVersion", PORTRAIT_CONSENT_VERSION);
+      formData.append("portraitConsentAccepted", "true");
       compressed.forEach((blob, i) => formData.append("photos", blob, `photo_${i + 1}.jpg`));
       setUploadPhase("uploading");
       const res = await fetch("/api/lora/upload", {
@@ -488,7 +491,7 @@ export default function Onboarding() {
                 </div>
               </div>
               <p className="font-sans text-xs text-charcoal-soft leading-relaxed">
-                I confirm that I am 18 or older, I own or have the right to use all photos I am uploading, all people depicted are adults who have consented to this use, and I agree to Meetha processing these photos to train a personal AI model solely for my use. I can delete my model anytime from my profile.
+                {PORTRAIT_CONSENT_TEXT} <a href="/privacy" target="_blank" rel="noreferrer" className="underline">Privacy policy</a>
               </p>
             </label>
           </div>
@@ -581,6 +584,14 @@ export default function Onboarding() {
             </button>
           ) : null}
 
+          <button
+            type="button"
+            onClick={handleComplete}
+            disabled={loraUploading || upsertProfile.isPending}
+            className="mt-4 font-sans text-sm underline text-charcoal"
+          >
+            Continue without photos
+          </button>
           <button
             onClick={() => setStep("body")}
             className="mt-4 font-sans text-xs text-charcoal-soft/50 hover:text-charcoal-soft transition-colors text-center"

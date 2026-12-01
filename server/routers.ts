@@ -1,3 +1,5 @@
+import { CALIBRATION_CONSENT_VERSION } from "@shared/mediaConsent";
+import { recordMediaConsent } from "./mediaConsentReceipt";
 import * as Sentry from "@sentry/node";
 import { z } from "zod";
 import { transcribeAudio } from "./_core/voiceTranscription";
@@ -2642,9 +2644,16 @@ Respond in this exact JSON format:
         z.object({
           // Array of base64-encoded image data URLs (data:image/jpeg;base64,...)
           images: z.array(z.string()).min(1).max(5),
+          consentVersion: z.literal(CALIBRATION_CONSENT_VERSION),
+          consentAccepted: z.literal(true),
         })
       )
       .mutation(async ({ ctx, input }) => {
+        // The currently unexposed calibration entry point must not process photos
+        // without its own consent, or infer it from portrait training consent.
+        if (await recordMediaConsent(ctx.user.id, "image_calibration", input.consentVersion) !== "recorded") {
+          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Could not record reference-image consent. No photos were sent for analysis." });
+        }
         // Upload each base64 image to storage so we can use them as reference images later
         const uploadedUrls: string[] = [];
         for (const dataUrl of input.images) {
