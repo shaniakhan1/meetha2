@@ -17,10 +17,9 @@ import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import type { SKRSContext2D } from "@napi-rs/canvas";
 import path from "path";
 import { fileURLToPath } from "url";
-import { getProfile } from "./db";
-import { storageGetSignedUrl } from "./storage";
+import { storageReadPrivateObject } from "./storage";
 
-type AestheticBrief = {
+export type AestheticBrief = {
   palette: string;
   metals: string;
   fabrics: string;
@@ -484,21 +483,11 @@ async function renderYourWorldsAsync(
   brief: AestheticBrief
 ): Promise<number> {
   const selectedScenes = selectScenes(brief);
-  const WORLD_URLS = await Promise.all(selectedScenes.map(async (s) => ({ label: s.label, url: await storageGetSignedUrl(s.key) })));
-
-  // Pre-fetch all world images as buffers in parallel to avoid canvas HTTP issues
-  const WORLDS = await Promise.all(
-    WORLD_URLS.map(async (w) => {
-      try {
-        const res = await fetch(w.url);
-        if (res.ok) {
-          const buf = Buffer.from(await res.arrayBuffer());
-          return { label: w.label, buffer: buf };
-        }
-      } catch { /* fallback */ }
-      return { label: w.label, buffer: null };
-    })
-  );
+  // The scene keys are app-owned constants selected above. A failed read
+  // degrades only its tile, without exposing or fetching a public URL.
+  const WORLDS = await Promise.all(selectedScenes.map(async ({ label, key }) => ({
+    label, buffer: await storageReadPrivateObject(key),
+  })));
 
   // Fallback warm colors if image fails to load
   const FALLBACK_COLORS = ["#E6DDD0", "#D8D0C2", "#DDD6C8", "#D4CCBC"];
@@ -603,19 +592,17 @@ function renderFooter(ctx: SKRSContext2D, y: number, W: number): number {
 
 export async function renderIdentityBriefCard(
   brief: AestheticBrief,
-  heroImageSource?: string | Buffer | null
+  heroImageSource?: Buffer | null
 ): Promise<Buffer> {
   const W = 900;
   const PAD = 52;
 
-  // Load hero image if available (accepts URL string or raw Buffer)
+  // Load already-authorized in-process hero bytes, if available.
   let heroImage: import("@napi-rs/canvas").Image | null = null;
   if (heroImageSource) {
     try {
       heroImage = await loadImage(heroImageSource as Parameters<typeof loadImage>[0]);
-    } catch (e) {
-      console.warn("[identityBriefCard] Could not load hero image:", e);
-    }
+    } catch { /* use the neutral hero on a missing or unreadable image */ }
   }
 
   // Render to a tall canvas, then crop to actual content

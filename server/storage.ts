@@ -53,3 +53,19 @@ export async function storageGetSignedUrl(relKey: string, expiresInSeconds = 360
   }
   return data.signedUrl;
 }
+
+/** Server rendering only. The caller must verify the object belongs to the
+ * relevant owner, or select it from an explicit app-owned asset allowlist. */
+export async function storageReadPrivateObject(relKey: string, maxBytes = 12 * 1024 * 1024): Promise<Buffer | null> {
+  // Use only canonical in-process keys; never resolve network URLs here.
+  if (!relKey || relKey.length > 600 || relKey.split("/").some(part =>
+    !/^[a-zA-Z0-9_.-]+$/.test(part) || part === "." || part === "..")) return null;
+
+  try {
+    const { data, error } = await getSupabase().storage.from(requireSupabaseBucket()).download(relKey);
+    if (error || !data || data.size === 0 || data.size > maxBytes) return null;
+    return Buffer.from(await data.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
